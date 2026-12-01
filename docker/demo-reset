@@ -1,0 +1,8 @@
+#!/bin/sh
+# Restore the demo to its pristine state: database and uploaded project images.
+set -e
+php /opt/siliwangi/db-seed.php reset
+mkdir -p /tmp/uploads/projects
+find /tmp/uploads/projects -mindepth 1 -delete
+cp -R /opt/siliwangi/uploads/projects/. /tmp/uploads/projects/
+echo "demo-reset: done"

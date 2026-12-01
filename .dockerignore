@@ -1,0 +1,7 @@
+.git
+.github
+user_guide
+**/Thumbs.db
+**/.DS_Store
+application/logs/*
+application/cache/*
