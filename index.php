@@ -53,7 +53,14 @@
  *
  * NOTE: If you change these, also change the error_reporting() code below
  */
-	define('ENVIRONMENT', isset($_SERVER['CI_ENV']) ? $_SERVER['CI_ENV'] : 'development');
+	// TLS terminates at the edge proxy; the public origin (APP_URL) decides
+	// whether the app is served over https (secure cookies, CSRF cookie).
+	if (strpos((string) getenv('APP_URL'), 'https://') === 0)
+	{
+		$_SERVER['HTTPS'] = 'on';
+	}
+
+	define('ENVIRONMENT', getenv('CI_ENV') ?: (isset($_SERVER['CI_ENV']) ? $_SERVER['CI_ENV'] : 'production'));
 
 /*
  *---------------------------------------------------------------

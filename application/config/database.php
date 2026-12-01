@@ -75,22 +75,23 @@ $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => 'ls-5a419202342f64929d50ed880e6726c8910a1e8a.c5yqi4dcivcf.ap-southeast-1.rds.amazonaws.com:3306',
-	'username' => 'dbmasteruser',
-	'password' => '#Libra310758',
-	'database' => 'dbmaster',
+	'hostname' => getenv('DB_HOST') ?: 'mysql',
+	'port'     => (int) (getenv('DB_PORT') ?: 3306),
+	'username' => getenv('DB_USER') ?: '',
+	'password' => getenv('DB_PASSWORD') ?: '',
+	'database' => getenv('DB_NAME') ?: '',
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',
 	'pconnect' => FALSE,
-	'db_debug' => (ENVIRONMENT !== 'production'),
+	'db_debug' => (ENVIRONMENT === 'development'),
 	'cache_on' => FALSE,
 	'cachedir' => '',
-	'char_set' => 'utf8',
-	'dbcollat' => 'utf8_general_ci',
+	'char_set' => 'utf8mb4',
+	'dbcollat' => 'utf8mb4_unicode_ci',
 	'swap_pre' => '',
 	'encrypt' => FALSE,
 	'compress' => FALSE,
 	'stricton' => FALSE,
 	'failover' => array(),
-	'save_queries' => TRUE
+	'save_queries' => FALSE
 );
