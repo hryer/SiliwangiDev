@@ -12,11 +12,12 @@ class Blog extends CI_Controller{
 		$this->load->view('blog/index',$data);
 	}
 
-	public function detail($slug){
-		$data['posts'] = $this->Blog_mod->get_post_by_slug($slug);
+	public function detail($slug = ''){
+		$data['posts'] = $this->Blog_mod->get_post_by_slug((string) $slug);
+		if(!$data['posts']){
+			show_404();
+		}
 		$this->load->view('blog/detail',$data);
 	}
 
 } 
-
-?>

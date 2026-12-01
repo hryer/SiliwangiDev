@@ -84,10 +84,10 @@
             <tbody>
               <?php foreach($projects_data as $rows){ ?>
                 <tr>
-                  <td><a href="#"><?php echo $rows['title']; ?></a></td>
-                  <td><?php echo $rows['category']; ?></td>
-                  <td><?php echo $rows['author']; ?></td>
-                  <td><?php echo $rows['description']; ?></td>
+                  <td><a href="<?php echo base_url(); ?>AdminProject/editProjectSingle/<?php echo (int) $rows['id']; ?>"><?php echo html_escape($rows['title']); ?></a></td>
+                  <td><?php echo html_escape($rows['category']); ?></td>
+                  <td><?php echo html_escape($rows['author']); ?></td>
+                  <td><?php echo html_escape($rows['description']); ?></td>
                 </tr>
               <?php } ?>
             </tbody>
@@ -109,15 +109,15 @@
             <tbody>
             <?php foreach($admins_data as $rows){ ?>
                <tr>
-                <td><a href="#"><?php echo $rows['name']; ?></a></td>
-                <td><?php echo $rows['username']; ?></td>
-                <td><?php echo $rows['role']; ?></td>
+                <td><?php echo html_escape($rows['name']); ?></td>
+                <td><?php echo html_escape($rows['username']); ?></td>
+                <td><?php echo html_escape($rows['role']); ?></td>
               </tr>
             <?php } ?>
             </tbody>
             </table>
 
-            <a href="users.html" class="btn btn-default">View All Users</a>
+            <a href="<?php echo base_url(); ?>adminUsers" class="btn btn-default">View All Users</a>
           </div>
         </div>
       </div>

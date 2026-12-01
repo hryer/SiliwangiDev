@@ -18,46 +18,48 @@
               
               
                <form action="<?php echo base_url(); ?>AdminProject/editProjectSingleSubmit" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="<?php echo $this->security->get_csrf_token_name(); ?>" value="<?php echo $this->security->get_csrf_hash(); ?>">
               
 
                 <div class="form-group">
-                <input type="hidden" name="id" value="<?php echo $data_project->id;?>" />
+                <input type="hidden" name="id" value="<?php echo (int) $data_project->id;?>" />
               
                   <label>Project Title </label>
-                  <input type="text" class="form-control" value="<?php echo $data_project->title; ?>" name="title">
+                  <input type="text" class="form-control" value="<?php echo html_escape($data_project->title); ?>" name="title">
                 </div>
 
                 <div class="form-group">
                   <label>Category</label>
                   <select class="form-control" name="category">
-                    <option value="Web Design">Web Design</option>
-                    <option value="Web Programming">Web Programming</option>
-                    <option value="Fullstack">Fullstack</option>
-                   <option value="SEO">SEO</option>
+                    <option value="Web Design"<?php echo ($data_project->category === 'Web Design') ? ' selected' : ''; ?>>Web Design</option>
+                    <option value="Web Programming"<?php echo ($data_project->category === 'Web Programming') ? ' selected' : ''; ?>>Web Programming</option>
+                    <option value="Fullstack"<?php echo ($data_project->category === 'Fullstack') ? ' selected' : ''; ?>>Fullstack</option>
+                    <option value="SEO"<?php echo ($data_project->category === 'SEO') ? ' selected' : ''; ?>>SEO</option>
                   </select>
                 </div>
 
                 <div class="form-group">
                   <label>Project Author</label>
-                  <input type="text" class="form-control" value="<?php echo $data_project->author; ?>" name="author">
+                  <input type="text" class="form-control" value="<?php echo html_escape($data_project->author); ?>" name="author">
                 </div>
 
 
                 <div class="form-group">
                   <label>Project Description</label>
-                  <textarea class="form-control" name="description"> <?php echo $data_project->description; ?></textarea>
+                  <textarea class="form-control" name="description"><?php echo html_escape($data_project->description); ?></textarea>
                 </div>
-                <input type="hidden" value="<?php echo $data_project->image; ?>" name="gambar_old">
+                
                 <div class="form-group">
                   <label for="project_image">Project Image </label><br>
-                  <img src="<?php echo base_url(); ?>images/projects/<?php echo $data_project->image; ?> " width="200" height="200"/><br>
-                  <input type="file" name="gambar" id="project_image" required>
+                  <img src="<?php echo base_url(); ?>images/projects/<?php echo rawurlencode($data_project->image); ?>" width="200" height="200"/><br>
+                  <input type="file" name="gambar" id="project_image" accept="image/png,image/jpeg,image/gif">
+                  <p class="text-muted">Leave empty to keep the current image.</p>
                   <p class="text-muted">Max Size: 3MB</p>
                 </div>
 
                 <div class="form-group">
                   <label>Link to Project</label>
-                  <input type="text" class="form-control" value="<?php echo $data_project->link; ?> " name="link">
+                  <input type="text" class="form-control" value="<?php echo html_escape($data_project->link); ?>" name="link">
                 </div>
                 
                 

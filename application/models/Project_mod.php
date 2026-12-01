@@ -7,85 +7,51 @@
 			$this->load->database();
 		}
 
-		public function remove_checked_project(){
-			$action = $this->input->post('action');
-			if($action == "delete"){
-				$delete = $this->input->post('msg');
-				for($i=0;$i<count($delete);$i++){
-					$this->db->where('id',$delete[$i]);
-					$this->db->delete('projects_tbl');
-				}
-			}
-		}
-
 		public function insert_project($title,$category,$author,$description,$image,$link){
-			$sql = "INSERT INTO projects_tbl(title,category,author,description,image,link) 
-	 	        VALUES('" . $title . "','" . $category . "','" . $author . "','" . $description . "','" . $image . "','" . $link . "')" ;
-
-	 		$query = $this->db->query($sql);
+			$this->db->insert('projects_tbl', array(
+				'title' => (string) $title,
+				'category' => (string) $category,
+				'author' => (string) $author,
+				'description' => (string) $description,
+				'image' => (string) $image,
+				'link' => (string) $link,
+			));
 		}
 
 		public function getProjects($limit=0){
-			if($limit>0){
-				$sql="SELECT * FROM projects_tbl ORDER BY id DESC LIMIT " . $limit;
-			}else{
+			$limit = (int) $limit;
 			$sql = "SELECT * FROM projects_tbl ORDER BY id DESC";
+			if($limit>0){
+				$sql .= " LIMIT " . $limit;
 			}
-			$query = $this->db->query($sql);
-			return $query->result_array();
+			return $this->db->query($sql)->result_array();
 		}
 
 		public function getProjectDetail($id){
-			$sql = "SELECT * FROM projects_tbl WHERE id = " . $id;
-			$query = $this->db->query($sql);
-			return $query->row();
+			return $this->db->query("SELECT * FROM projects_tbl WHERE id = ?", array((int) $id))->row();
 		}
 
 		public function getTotalProjects(){
-			$sql = "SELECT * FROM projects_tbl";
-			$query = $this->db->query($sql);
-			return $query->num_rows();
-		}
-
-		public function getProjectsPage($start=0,$limit=0){
-			if($limit>0){
-				$sql = "SELECT * FROM projects_tbl ORDER BY id DESC LIMIT " . $start . "," . $limit;
-				$query = $this->db->query($sql);
-				return $query->result_array();
-			}else{
-				return NULL;
-			}
+			return (int) $this->db->count_all('projects_tbl');
 		}
 
 		public function getGambarProject($id=0){
-			$result="";
-			if($id>=0){
-				$sql="SELECT image FROM projects_tbl WHERE id=" . $id;
-				$query = $this->db->query($sql);
-				$rows=$query->row();
-				
-				$result=$rows->image;
-			
+			$row = $this->getProjectDetail($id);
+			return $row ? $row->image : "";
+		}
 
-			}
-			return $result;
+		public function deleteProject($id){
+			$this->db->where('id', (int) $id)->delete('projects_tbl');
 		}
 
 		public function editProject($title,$category,$author,$description,$gambar,$link,$id){
-			$sql ="UPDATE projects_tbl SET title='" . $title . "',
-	 									category='" . $category . "', 
-	 									author='" . $author . "', 
-	 									description='" . $description . "', 
-	 									image='" . $gambar . "', 
-	 									link='" . $link . "'  
-	 									 WHERE id =" . $id ;
-
-
-
-	 	  $query = $this->db->query($sql);
-
-
+			$this->db->where('id', (int) $id)->update('projects_tbl', array(
+				'title' => (string) $title,
+				'category' => (string) $category,
+				'author' => (string) $author,
+				'description' => (string) $description,
+				'image' => (string) $gambar,
+				'link' => (string) $link,
+			));
 		}
 	}
-
- ?>

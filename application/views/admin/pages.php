@@ -12,9 +12,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CMS SiliwangiDev</title>
     <!-- Bootstrap core CSS -->
-    <link href="css/bootstrap.css" rel="stylesheet">
+    <link href="<?php echo base_url(); ?>css/bootstrap.css" rel="stylesheet">
     <!-- Custom styles for this template -->
-    <link href="css/admin-style.css" rel="stylesheet">
+    <link href="<?php echo base_url(); ?>css/admin-style.css" rel="stylesheet">
   </head>
 
   <body>
@@ -71,6 +71,7 @@
           </div>
 
           <form method="post" name="frm">
+          <input type="hidden" name="<?php echo $this->security->get_csrf_token_name(); ?>" value="<?php echo $this->security->get_csrf_hash(); ?>">
           <div class="col-md-8">
             <div class="row">
               <div class="col-md-6">
@@ -93,7 +94,7 @@
             <table id="sort-table" class="table table-striped table-sorter">
               <thead>
               <tr class="text-info">
-                <th><input type="checkbox"></th>
+                <th><input type="checkbox" class="select-all"></th>
                 <th>Project Title   <i class="glyphicon    glyphicon-chevron-down"></i>  </th>
                 <th>Category <i class="glyphicon glyphicon-chevron-down"></i> </th>
                 <th>Author   <i class="glyphicon    glyphicon-chevron-down"></i>  </th>
@@ -105,14 +106,14 @@
               <?php foreach($projects_data as $rows){ ?>
               <tr>
                 <td><input type="checkbox" name="chk[]" class="chk-box" value="<?php echo $rows['id']; ?>"  ></td>
-                <td><a href="<?php echo base_url(); ?>AdminProject/editProjectSingle/<?php echo $rows['id'] ?>"><?php echo $rows['title']; ?></a></td>
-                <td><?php echo $rows['category']; ?></td>
-                <td><?php echo $rows['author']; ?></td>
+                <td><a href="<?php echo base_url(); ?>AdminProject/editProjectSingle/<?php echo (int) $rows['id'] ?>"><?php echo html_escape($rows['title']); ?></a></td>
+                <td><?php echo html_escape($rows['category']); ?></td>
+                <td><?php echo html_escape($rows['author']); ?></td>
                 <td><?php if(strlen($rows['description']) > 25){
                    $rdesc = substr($rows['description'],0,25);
-                   echo $rdesc; 
+                   echo html_escape($rdesc); 
                 }else{
-                  echo $rows['description'];
+                  echo html_escape($rows['description']);
                 }
                 ?>
                      </td>
@@ -184,14 +185,14 @@
     <script>
       $('document').ready(function(){
         $(".select-all").click(function(){
-          $('.chk-box').attr('checked',this.checked)
+          $('.chk-box').prop('checked',this.checked)
         });
 
         $(".chk-box").click(function(){
           if($(".chk-box").length == $(".chk-box:checked").length){
-            $(".select-all").attr("checked","checked");
+            $(".select-all").prop("checked",true);
           }else{
-            $(".select-all").removeAttr("checked");
+            $(".select-all").prop("checked",false);
           }
         });
       });

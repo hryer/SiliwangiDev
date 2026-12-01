@@ -1,16 +1,11 @@
 <?php 
- class AdminProject extends CI_Controller {
+ class AdminProject extends MY_Controller {
 
 	 public function __construct() {
 		parent::__construct();
-		$this->load->library("session");
+		$this->require_admin();
 		$this->load->model("Project_mod"); 
-		$uploadconfig["upload_path"]="./images/projects/";
-		$uploadconfig["allowed_types"]="gif|jpg|png";
-		$uploadconfig["max_size"]=10240;
-		$this->load->library("upload",$uploadconfig);
-
-
+		$this->load_image_upload();
 	 }
 	 
 	 public function index() {
@@ -24,225 +19,146 @@
 	 }
 
 	 public function addProjectSubmit(){
-	 	$title = $_POST["title"];
-	 	$category = $_POST["category"];
-	 	$author = $_POST["author"];
-	 	$description = $_POST["description"];
-	 	$link = $_POST["link"];
-	 	$gambar = "";
-	 	
-			// echo $gambar;
-	 	// 	exit(0);
+	 	$title = (string) $this->input->post("title");
+	 	$category = (string) $this->input->post("category");
+	 	$author = (string) $this->input->post("author");
+	 	$description = (string) $this->input->post("description");
+	 	$link = (string) $this->input->post("link");
 
-	 	if($this->upload->do_upload("gambar")){
-	 		$gambar=$this->upload->data('file_name'); 
-	 		// echo $gambar;
-	 		// exit(0);
-	 		$this->Project_mod->insert_project($title,$category,$author,$description,$gambar,$link);
-	 		
-	 	}else{
-	 		$this->Project_mod->insert_project($title,$category,$author,$description,$gambar,$link);
+	 	if(!$this->upload->do_upload("gambar")){
+	 		$this->session->set_flashdata('upload_error', strip_tags($this->upload->display_errors('', ' ')));
+	 		redirect(base_url() . "AdminProject/addProject");
 	 	}
 
-	 	
+	 	$gambar=$this->upload->data('file_name'); 
+	 	$this->Project_mod->insert_project($title,$category,$author,$description,$gambar,$link);
 
 	 	redirect(base_url() . "AdminProject");
 	 }
 	 
 	 public function editProject() {
-	 	if($_POST['chk']>0){
-	 		$chk = $_POST['chk'];
-			$chkcount = count($chk);
+	 	$chk = $this->input->post('chk');
+	 	if(empty($chk) || !is_array($chk)){
+	 		redirect(base_url() . "AdminProject");
+	 	}
 
-			$data["content_page"]="edit_form";
-			//echo $chkcount;
-			for($i = 0 ; $i < $chkcount ; $i++){
-				$id = $chk[$i];			
-				$data["data_project"][]=$this->Project_mod->getProjectDetail($id);
-				
-				
-			}
-			// echo count($data["data_project"]);
-			// print_r($data["data_project"]);
-			// 	exit();
-			
-			$this->load->view("admin/page",$data); 
-	 	}else {
-			print_r($_POST['chk']) ;
-		}
+	 	$data["content_page"]="edit_form";
+	 	$data["data_project"]=array();
+	 	foreach($chk as $id){
+	 		$row=$this->Project_mod->getProjectDetail((int) $id);
+	 		if($row){
+	 			$data["data_project"][]=$row;
+	 		}
+	 	}
+	 	$this->load->view("admin/page",$data); 
 	 }
 
 	 public function editProjectSingle($id=0){
-	 	if($id>0){
+	 	$row = ((int) $id > 0) ? $this->Project_mod->getProjectDetail((int) $id) : NULL;
+	 	if($row){
 	 		$data["content_page"]="edit_form_single";
-	 		$data["data_project"]=$this->Project_mod->getProjectDetail($id);
+	 		$data["data_project"]=$row;
 	 		$this->load->view("admin/page",$data);
 	 	}else{
-	 		echo "DATA TIDAK ADA";
+	 		show_404();
 	 	}
 	 }
 
 	 public function editProjectSingleSubmit(){
-	 	$id = $_POST['id'];
-	 	$title = $_POST["title"];
-	 	$category = $_POST["category"];
-	 	$author = $_POST["author"];
-	 	$description = $_POST["description"];
-	 	$link = $_POST["link"];
-	 	$gambar = $_POST["gambar_old"];
-	 	$gambar_old = "./images/projects/" . $_POST["gambar_old"];
-
-	 	if($this->upload->do_upload("gambar")){
-	 		$gambar=$this->upload->file_name;
-	 		if(file_exists($gambar_old)){
-	 			unlink($gambar_old);
-	 		}
+	 	$id = (int) $this->input->post('id');
+	 	$row = $this->Project_mod->getProjectDetail($id);
+	 	if(!$row){
+	 		redirect(base_url() . "AdminProject");
 	 	}
 
-	 	$sql ="UPDATE projects_tbl SET title='" . $title . "',
-	 									category='" . $category . "', 
-	 									author='" . $author . "', 
-	 									description='" . $description . "', 
-	 									image='" . $gambar . "', 
-	 									link='" . $link . "'  
-	 									 WHERE id =" . $id ;
+	 	$gambar = $row->image;
+	 	if(!empty($_FILES['gambar']['name']) && $this->upload->do_upload("gambar")){
+	 		$gambar=$this->upload->data('file_name');
+	 		$this->delete_project_image($row->image);
+	 	}
 
-
-
-	 	$query = $this->db->query($sql);
-
-	 	
+	 	$this->Project_mod->editProject(
+	 		(string) $this->input->post("title"),
+	 		(string) $this->input->post("category"),
+	 		(string) $this->input->post("author"),
+	 		trim((string) $this->input->post("description")),
+	 		$gambar,
+	 		trim((string) $this->input->post("link")),
+	 		$id
+	 	);
 
 	 	redirect(base_url() . "AdminProject");
 	 }
 
-	
+	 public function delete_mul(){
+	 	$chk = $this->input->post('chk');
+	 	$back = base_url() . 'AdminProject';
 
-	 function delete_mul(){
-	 	error_reporting(0);
-
-	 	$chk = $_POST['chk'];
-	 	$chkcount = count($chk);
-
-	 	if(!isset($chk)){
-	 		?>
-	 		<script>
-	 			alert('At least one checkbox Must be Selected !!!');
-	 			windows.location.href = '<?php echo base_url(); ?>adminProject';
-	 		</script>
-	 		<?php 
+	 	if(empty($chk) || !is_array($chk)){
+	 		$msg = 'At least one checkbox Must be Selected !!!';
 	 	}else{
-	 		
-
-
-	 		for($i=0;$i<$chkcount;$i++){
-
-	 			$del = $chk[$i];
-
-	 			$gambar=$this->Project_mod->getGambarProject($del);
-	 			$gambar="./images/projects/" . $gambar;
-	 			
-
-	 			if(file_exists($gambar)){
-	 				unlink($gambar);
+	 		$count = 0;
+	 		foreach($chk as $id){
+	 			$row = $this->Project_mod->getProjectDetail((int) $id);
+	 			if($row){
+	 				$this->delete_project_image($row->image);
+	 				$this->Project_mod->deleteProject($row->id);
+	 				$count++;
 	 			}
-
-	 			$sql = "DELETE FROM projects_tbl WHERE id=".$del;
-	 			$this->db->query($sql);
 	 		}
+	 		$msg = $count . ' Records Was Deleted !!!';
 	 	}
-
-	 	if($sql)
-		{
-			?>
-			<script>
-			alert('<?php echo $chkcount; ?> Records Was Deleted !!!');
-			window.location.href='<?php echo base_url(); ?>AdminProject';
-			</script>
-			<?php
-		}
-		else
-		{
-			?>
-			<script>
-			alert('Error while Deleting , TRY AGAIN');
-			window.location.href='<?php echo base_url(); ?>AdminProject';
-			</script>
-			<?php
-		}
+	 	?>
+	 	<script>
+	 		alert(<?php echo json_encode($msg); ?>);
+	 		window.location.href = <?php echo json_encode($back); ?>;
+	 	</script>
+	 	<?php
 	 }
-
 
 	 public function editProjectSubmit(){
+	 	$ids = (array) $this->input->post('id');
+	 	$title = (array) $this->input->post("title");
+	 	$category = (array) $this->input->post("category");
+	 	$author = (array) $this->input->post("author");
+	 	$description = (array) $this->input->post("description");
+	 	$link = (array) $this->input->post("link");
+	 	$files = isset($_FILES['gambar']['name']) && is_array($_FILES['gambar']['name']) ? $_FILES['gambar'] : NULL;
 
-		$id = $_POST['id'];
-	 	$title = $_POST["title"];
-	 	$category = $_POST["category"];
-	 	$author = $_POST["author"];
-	 	$description = $_POST["description"];
-	 	$link = $_POST["link"];
-	 	$gambar = $_POST["gambar_old"];
-		$chkcount = count($id);
+	 	foreach(array_values($ids) as $i => $id){
+	 		$row = $this->Project_mod->getProjectDetail((int) $id);
+	 		if(!$row){
+	 			continue;
+	 		}
+	 		$gambar = $row->image;
 
-		
-		echo "<br> id";
-		print_r($id);
-		echo "<br> title ";
-		print_r($title);
-		echo " <br> cate";
-		print_r($category);
-		echo "<br>aut ";
-		print_r($author);
-		echo "<br> desc ";
-		print_r($description);
-		echo "<br>link ";
-		print_r($link);
-		echo "<br>gambar ";
-		print_r($gambar);
-		echo "<br>chk ";
-		print_r($chkcount);
-		
-	 	for($i=0; $i<$chkcount; $i++){
-
-	 		if($this->upload->do_upload("gambar[]")){
-	 			echo "if";
-	 			$gambar[$i]=$this->upload->data('file_name'); 
-	 			$this->Project_mod->editProject($title[$i],$category[$i],$author[$i],$description[$i],$gambar[$i],$link[$i],$id[$i]);
-	 	// 		echo $title[$i] . $category[$i] . $author[$i] . $description[$i] . $gambar[$i] . $link . $id[$i] ;
-			// exit();
-	 		}else{
-	 			echo "else";
-	 			$gambar[$i] = "Ampas.png";
-	 			$this->project_mod->editProject($title[$i],$category[$i],$author[$i],$description[$i],$gambar[$i],$link[$i],$id[$i]);
+	 		// CI's uploader handles one field at a time: expose file $i as its own field.
+	 		if($files && !empty($files['name'][$i]) && $files['error'][$i] === UPLOAD_ERR_OK){
+	 			$_FILES['gambar_' . $i] = array(
+	 				'name' => $files['name'][$i],
+	 				'type' => $files['type'][$i],
+	 				'tmp_name' => $files['tmp_name'][$i],
+	 				'error' => $files['error'][$i],
+	 				'size' => $files['size'][$i],
+	 			);
+	 			if($this->upload->do_upload('gambar_' . $i)){
+	 				$gambar = $this->upload->data('file_name');
+	 				$this->delete_project_image($row->image);
+	 			}
 	 		}
 
-	 	}		
+	 		$this->Project_mod->editProject(
+	 			isset($title[$i]) ? $title[$i] : $row->title,
+	 			isset($category[$i]) ? $category[$i] : $row->category,
+	 			isset($author[$i]) ? $author[$i] : $row->author,
+	 			isset($description[$i]) ? trim($description[$i]) : $row->description,
+	 			$gambar,
+	 			isset($link[$i]) ? trim($link[$i]) : $row->link,
+	 			$row->id
+	 		);
+	 	}
 
-	 	echo "<br> id";
-		print_r($id);
-		echo "<br> title ";
-		print_r($title);
-		echo " <br> cate";
-		print_r($category);
-		echo "<br>aut ";
-		print_r($author);
-		echo "<br> desc ";
-		print_r($description);
-		echo "<br>link ";
-		print_r($link);
-		echo "<br>gambar ";
-		print_r($gambar);
-		echo "<br>chk ";
-		print_r($chkcount);
-		
-		exit();
-			
-		
 	 	redirect(base_url() . "AdminProject");
-	 	
 	 }
-
-	 
-
 
  }

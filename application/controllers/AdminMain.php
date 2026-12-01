@@ -1,16 +1,10 @@
 <?php 
- class AdminMain extends CI_Controller {
+ class AdminMain extends MY_Controller {
 
 	 public function __construct() {
 		parent::__construct();
-		$this->load->library("session");
+		$this->require_admin();
 		$this->load->model("Admin_mod"); 
-		$uploadconfig["upload_path"]="./images/product/";
-		$uploadconfig["allowed_types"]="gif|jpg|png";
-		$uploadconfig["max_size"]=10240;
-		$this->load->library("upload",$uploadconfig);
-
-
 	 }
 	 
 	 public function index() {
@@ -25,53 +19,23 @@
 		$this->load->view("admin/messages",$data); 
 	 }
 
-	  function delete_mul(){
-	 	error_reporting(0);
+	 public function delete_mul(){
+	 	$this->load->model("Mess_mod");
+	 	$chk = $this->input->post('chk');
+	 	$back = base_url() . 'AdminMain/message';
 
-	 	$chk = $_POST['chk'];
-	 	$chkcount = count($chk);
-
-	 	if(!isset($chk)){
-	 		?>
-	 		<script>
-	 			alert('At least one checkbox Must be Selected !!!');
-	 			windows.location.href = '<?php echo base_url(); ?>AdminMain/message';
-	 		</script>
-	 		<?php 
+	 	if(empty($chk) || !is_array($chk)){
+	 		$msg = 'At least one checkbox Must be Selected !!!';
 	 	}else{
-	 		
-
-
-	 		for($i=0;$i<$chkcount;$i++){
-
-	 			$del = $chk[$i];
-
-	 			$sql = "DELETE FROM message_tbl WHERE id=".$del;
-	 			$this->db->query($sql);
-	 		}
+	 		$deleted = $this->Mess_mod->deleteMessages($chk);
+	 		$msg = $deleted . ' Records Was Deleted !!!';
 	 	}
-
-	 	if($sql)
-		{
-			?>
-			<script>
-			alert('<?php echo $chkcount; ?> Records Was Deleted !!!');
-			window.location.href='<?php echo base_url(); ?>AdminProject';
-			</script>
-			<?php
-		}
-		else
-		{
-			?>
-			<script>
-			alert('Error while Deleting , TRY AGAIN');
-			window.location.href='<?php echo base_url(); ?>AdminProject';
-			</script>
-			<?php
-		}
+	 	?>
+	 	<script>
+	 		alert(<?php echo json_encode($msg); ?>);
+	 		window.location.href = <?php echo json_encode($back); ?>;
+	 	</script>
+	 	<?php
 	 }
-
-	
-
 
  }

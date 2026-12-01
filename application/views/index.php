@@ -443,15 +443,15 @@
 						<?php foreach ($project_data as $rows) { ?> 
 							
 						<div class="item recent-project wow fadeIn" data-wow-offset="10"> <!-- item recent starts -->
-							<img src="<?php echo base_url();  ?>images/projects/<?php echo $rows["image"]; ?>" alt="project 1">
+							<img src="<?php echo base_url();  ?>images/projects/<?php echo rawurlencode($rows["image"]); ?>" alt="<?php echo html_escape($rows["title"]); ?>">
 							<div class="project-info"> <!-- project info starts -->
-								<h3><?php 	echo $rows["title"]; ?></h3>
+								<h3><?php 	echo html_escape($rows["title"]); ?></h3>
 								<ul class="project-meta">
-									<li><a href="<?php 	echo $rows["link"]; ?>"><?php 	echo $rows["title"]; ?></a></li>
+									<li><a href="<?php 	echo html_escape(preg_match('#^https?://#i', $rows["link"]) ? $rows["link"] : '#portfolio'); ?>" target="_blank" rel="noopener"><?php 	echo html_escape($rows["title"]); ?></a></li>
 								</ul>
 							</div> <!-- project info ends -->
 							<div class="full-project"><!--  full-project starts -->
-								<a href="<?php echo base_url();  ?>images/projects/<?php echo $rows["image"]; ?>" title="<?php 	echo $rows["description"]; ?>">View Project <i class="fa fa-chevron-right"></i></a>
+								<a href="<?php echo base_url();  ?>images/projects/<?php echo rawurlencode($rows["image"]); ?>" title="<?php 	echo html_escape($rows["description"]); ?>">View Project <i class="fa fa-chevron-right"></i></a>
 							</div>  <!-- full-project ends -->
 						</div><!-- item recent ends -->
 						
@@ -790,7 +790,8 @@
 			<!-- col md 8 starts -->
 				<div class="col-md-8 contact-form">
 					<h3>LET'S TALK BUSINESS</h3>
-					<form id="ContactForm" method="POST"action="<?php echo base_url(); ?>home/submitForm">
+					<form id="ContactForm" method="POST" action="<?php echo base_url(); ?>home/submitForm">
+						<input type="hidden" name="<?php echo $this->security->get_csrf_token_name(); ?>" value="<?php echo $this->security->get_csrf_hash(); ?>">
 
 						<div class="form-group">
 							<input type="text" class="form-control" placeholder="Your Name" name="fname"required>
@@ -805,9 +806,7 @@
 						</div>
 
 						<div class="form-group">
-							<textarea class="form-control" rows="4" placeholder="Your Message..." name="fmessage" >
-								
-							</textarea>
+							<textarea class="form-control" rows="4" placeholder="Your Message..." name="fmessage" required></textarea>
 						</div>
 
 						<div class="form-group">

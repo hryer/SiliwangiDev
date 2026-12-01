@@ -13,10 +13,12 @@
               <legend><h2>Form Adding Project</h2></legend>
 
                <form action="<?php echo base_url(); ?>AdminProject/addProjectSubmit" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="<?php echo $this->security->get_csrf_token_name(); ?>" value="<?php echo $this->security->get_csrf_hash(); ?>">
+                <?php if($this->session->flashdata('upload_error')){ ?><div class="alert alert-danger"><?php echo html_escape($this->session->flashdata('upload_error')); ?></div><?php } ?>
                 
                 <div class="form-group">
                   <label>Project Title</label>
-                  <input type="text" class="form-control" placeholder=" Your Project name" name="title">
+                  <input type="text" class="form-control" placeholder=" Your Project name" name="title" required>
                 </div>
 
                 <div class="form-group">
@@ -42,7 +44,7 @@
 
                 <div class="form-group">
                   <label for="project_image">Project Image </label>
-                  <input type="file" name="gambar" id="project_image" required>
+                  <input type="file" name="gambar" id="project_image" accept="image/png,image/jpeg,image/gif" required>
                   <p class="text-muted">Max Size: 3MB</p>
                 </div>
 

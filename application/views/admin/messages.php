@@ -74,6 +74,7 @@
           </div>
 
           <form method="post" name="frm">
+          <input type="hidden" name="<?php echo $this->security->get_csrf_token_name(); ?>" value="<?php echo $this->security->get_csrf_hash(); ?>">
           <div class="col-md-8">
           
             <div class="row">
@@ -89,7 +90,7 @@
             </div>
             <hr>
             <ol class="breadcrumb">
-              <li><a href="index.html">Dashboard</a></li>
+              <li><a href="<?php echo base_url(); ?>adminMain">Dashboard</a></li>
               <li class="active">Messages</li>
             </ol>
 
@@ -98,7 +99,7 @@
             <table id="sort-table" class="table table-striped table-sorter">
               <thead>              
               <tr class="text-info">
-                <th><input type="checkbox"></th>
+                <th><input type="checkbox" class="select-all"></th>
                 <th>Name   <i class="glyphicon    glyphicon-chevron-down"></i></th>
                 <th>Email   <i class="glyphicon    glyphicon-chevron-down"></i></th>
                 <th>Phone   <i class="glyphicon    glyphicon-chevron-down"></i></th>
@@ -110,11 +111,11 @@
                ?>
 
               <tr>
-               <td><input type="checkbox" name="chk[]" class="chk-box" value="<?php echo $rows['id']; ?>"  ></td>
-                <td><a href="#"><?php echo $rows['name']; ?></a></td>
-                <td><?php echo $rows['email']; ?></td>
-                <td><?php echo $rows['phone']; ?></td>
-                <td><?php echo $rows['description']; ?></td>
+               <td><input type="checkbox" name="chk[]" class="chk-box" value="<?php echo (int) $rows['id']; ?>"  ></td>
+                <td><a href="#"><?php echo html_escape($rows['name']); ?></a></td>
+                <td><?php echo html_escape($rows['email']); ?></td>
+                <td><?php echo html_escape($rows['phone']); ?></td>
+                <td><?php echo nl2br(html_escape(trim((string) $rows['description']))); ?></td>
               </tr>
               
               <?php  
@@ -185,14 +186,14 @@
     <script>
       $('document').ready(function(){
         $(".select-all").click(function(){
-          $('.chk-box').attr('checked',this.checked)
+          $('.chk-box').prop('checked',this.checked)
         });
 
         $(".chk-box").click(function(){
           if($(".chk-box").length == $(".chk-box:checked").length){
-            $(".select-all").attr("checked","checked");
+            $(".select-all").prop("checked",true);
           }else{
-            $(".select-all").removeAttr("checked");
+            $(".select-all").prop("checked",false);
           }
         });
       });

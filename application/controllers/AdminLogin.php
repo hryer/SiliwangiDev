@@ -13,6 +13,9 @@
 		}
 
 		public function index(){
+			if($this->session->has_userdata('username')){
+				redirect(base_url() . "AdminMain");
+			}
 			$this->load->view("admin/login.php");
 		}
 
@@ -23,11 +26,12 @@
 	 		
 
 	 		if($this->form_validation->run()==false){
-	 			$this->load->view("fail");
+	 			$this->load->view("admin/login");
 	 		}else{
-	 		// $_POST["username"]=="admin" && $_POST["pass"]=="123"
-	 			if($this->Admin_mod->checkAdmin($_POST["username"],$_POST["pass"])>0){
-	 				$this->session->set_userdata("username",$_POST["username"]);
+	 			$username = (string) $this->input->post("username");
+	 			if($this->Admin_mod->checkAdmin($username,(string) $this->input->post("pass"))>0){
+	 				$this->session->sess_regenerate(TRUE);
+	 				$this->session->set_userdata("username",$username);
 	 				redirect(base_url() . "AdminMain");
 	 			}else{
 	 				$data["loginerror"]="Username & Password wrong";
@@ -38,7 +42,6 @@
 
 		public function logOut(){
 	 		$this->session->sess_destroy();
-	 		$this->load->view("admin/login.php");
+	 		redirect(base_url() . "AdminLogin");
 	 	}
 	}
- ?>

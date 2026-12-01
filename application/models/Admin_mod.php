@@ -11,33 +11,37 @@
 		}
 
 		public function checkAdmin($username,$password){
-			$sql = "SELECT * FROM admin_tbl WHERE username='" . $username . "'and password='" . md5($password) . "'";
-			$result = $this->db->query($sql);
-
-			return ($result->num_rows());
+			$row = $this->db->query("SELECT password FROM admin_tbl WHERE username = ?", array((string) $username))->row();
+			if (!$row) {
+				return 0;
+			}
+			return password_verify((string) $password, $row->password) ? 1 : 0;
 		}
 
 		public function getProjects($limit=0){
-			if($limit>0){
-				$sql="SELECT * FROM projects_tbl ORDER BY id DESC LIMIT " . $limit;
-			}else{
+			$limit = (int) $limit;
 			$sql = "SELECT * FROM projects_tbl ORDER BY id DESC";
+			if($limit>0){
+				$sql .= " LIMIT " . $limit;
 			}
-			$query = $this->db->query($sql);
-			return $query->result_array();
+			return $this->db->query($sql)->result_array();
 		}
 
 		public function getAdmin($limit=0){
+			$limit = (int) $limit;
+			$sql = "SELECT id, role, name, username FROM admin_tbl ORDER BY id DESC";
 			if($limit>0){
-				$sql="SELECT * FROM admin_tbl ORDER BY id DESC LIMIT " . $limit;
-			}else{
-			$sql = "SELECT * FROM admin_tbl ORDER BY id DESC";
+				$sql .= " LIMIT " . $limit;
 			}
-			$query = $this->db->query($sql);
-			return $query->result_array();
+			return $this->db->query($sql)->result_array();
 		}
 
-		
+		public function getCategories(){
+			return $this->db->query("SELECT category, COUNT(*) AS total FROM projects_tbl GROUP BY category ORDER BY category")->result_array();
+		}
+
+		public function countMessages(){
+			return (int) $this->db->count_all('message_tbl');
+		}
 
 	}
- ?>
