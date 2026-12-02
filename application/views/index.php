@@ -32,7 +32,7 @@ $team = array(
 			<div class="hero__grid">
 				<div>
 					<p class="hero__badge"><span class="chip">Promo</span> Special pricing for our first 10 clients</p>
-					<h1 id="hero-title">Websites that work as hard as <mark>your business</mark>.</h1>
+					<h1 id="hero-title">Websites that work as hard as <mark>your business.</mark></h1>
 					<p class="hero__lead">SiliwangiDev is a small web studio in West Jakarta. We design, build and grow responsive websites for businesses — on deadline, at a fair price. Your first consultation is free.</p>
 					<div class="hero__actions">
 						<a class="btn btn--primary btn--lg" href="#contact">Get a free consultation <?php echo icon('arrow-right'); ?></a>

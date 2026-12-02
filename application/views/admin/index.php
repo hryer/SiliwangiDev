@@ -40,7 +40,7 @@ $kpis = array(
 					<tbody>
 					<?php foreach ($projects_data as $rows): ?>
 					<tr>
-						<td data-label="Project"><a class="table__primary" href="<?php echo base_url('AdminProject/editProjectSingle/'.(int) $rows['id']); ?>"><?php echo html_escape($rows['title']); ?></a><span class="table__sub table__clamp"><?php echo html_escape($rows['description']); ?></span></td>
+						<td data-label="Project" class="no-label"><a class="table__primary" href="<?php echo base_url('AdminProject/editProjectSingle/'.(int) $rows['id']); ?>"><?php echo html_escape($rows['title']); ?></a><span class="table__sub table__clamp"><?php echo html_escape($rows['description']); ?></span></td>
 						<td data-label="Category"><span class="chip"><?php echo html_escape($rows['category']); ?></span></td>
 						<td data-label="Author" class="nowrap"><?php echo html_escape($rows['author']); ?></td>
 					</tr>
