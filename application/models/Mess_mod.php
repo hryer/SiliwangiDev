@@ -7,13 +7,18 @@
 			$this->load->database();
 		}
 
-		public function getMessage($limit=0){
+		public function getMessage($limit=0, $offset=0){
 			$limit = (int) $limit;
+			$offset = max(0, (int) $offset);
 			$sql = "SELECT * FROM message_tbl ORDER BY id DESC";
 			if($limit>0){
-				$sql .= " LIMIT " . $limit;
+				$sql .= " LIMIT " . $offset . ", " . $limit;
 			}
 			return $this->db->query($sql)->result_array();
+		}
+
+		public function countMessages(){
+			return (int) $this->db->count_all('message_tbl');
 		}
 
 		function insert_message($data,$table){

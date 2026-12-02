@@ -40,8 +40,18 @@
 			return $this->db->query("SELECT category, COUNT(*) AS total FROM projects_tbl GROUP BY category ORDER BY category")->result_array();
 		}
 
-		public function countMessages(){
-			return (int) $this->db->count_all('message_tbl');
+		/** Numbers shown in the CMS sidebar and on the dashboard. */
+		public function navCounts(){
+			return array(
+				'messages' => (int) $this->db->count_all('message_tbl'),
+				'projects' => (int) $this->db->count_all('projects_tbl'),
+				'categories' => (int) $this->db->query("SELECT COUNT(DISTINCT category) AS n FROM projects_tbl")->row()->n,
+				'users' => (int) $this->db->count_all('admin_tbl'),
+			);
+		}
+
+		public function getAdminByUsername($username){
+			return $this->db->query("SELECT id, role, name, username FROM admin_tbl WHERE username = ?", array((string) $username))->row();
 		}
 
 	}

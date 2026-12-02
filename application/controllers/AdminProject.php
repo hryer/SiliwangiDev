@@ -1,44 +1,63 @@
-<?php 
+<?php
  class AdminProject extends MY_Controller {
+
+	 const PER_PAGE = 10;
 
 	 public function __construct() {
 		parent::__construct();
 		$this->require_admin();
-		$this->load->model("Project_mod"); 
+		$this->load->model("Project_mod");
 		$this->load_image_upload();
 	 }
-	 
+
 	 public function index() {
-		$data["projects_data"]=$this->Project_mod->getProjects(0);
-		$this->load->view("admin/pages",$data); 
+		$total = $this->Project_mod->getTotalProjects();
+		$data["pages"] = max(1, (int) ceil($total / self::PER_PAGE));
+		$data["page"] = page_number($data["pages"]);
+		$data["total"] = $total;
+		$data["per_page"] = self::PER_PAGE;
+		$data["projects_data"]=$this->Project_mod->getProjects(self::PER_PAGE, ($data["page"] - 1) * self::PER_PAGE);
+		$this->render_admin("admin/pages", $data, "projects");
 	 }
-	 
+
 	 public function addProject() {
 		$data["content_page"]="add_form";
-		$this->load->view("admin/page",$data); 
+		$data["old"] = (array) $this->session->flashdata('old');
+		$this->render_admin("admin/page", $data, "projects");
 	 }
 
 	 public function addProjectSubmit(){
-	 	$title = (string) $this->input->post("title");
-	 	$category = (string) $this->input->post("category");
-	 	$author = (string) $this->input->post("author");
-	 	$description = (string) $this->input->post("description");
-	 	$link = (string) $this->input->post("link");
+	 	$old = array(
+	 		'title' => (string) $this->input->post("title"),
+	 		'category' => (string) $this->input->post("category"),
+	 		'author' => (string) $this->input->post("author"),
+	 		'description' => (string) $this->input->post("description"),
+	 		'link' => (string) $this->input->post("link"),
+	 	);
 
-	 	if(!$this->upload->do_upload("gambar")){
-	 		$this->session->set_flashdata('upload_error', strip_tags($this->upload->display_errors('', ' ')));
+	 	$error = '';
+	 	if(trim($old['title']) === ''){
+	 		$error = 'Please enter a project title.';
+	 	}elseif(!$this->upload->do_upload("gambar")){
+	 		$error = trim(strip_tags($this->upload->display_errors('', ' ')));
+	 	}
+	 	if($error !== ''){
+	 		$this->session->set_flashdata('upload_error', $error);
+	 		$this->session->set_flashdata('old', $old);
 	 		redirect(base_url() . "AdminProject/addProject");
 	 	}
 
-	 	$gambar=$this->upload->data('file_name'); 
-	 	$this->Project_mod->insert_project($title,$category,$author,$description,$gambar,$link);
+	 	$gambar=$this->upload->data('file_name');
+	 	$this->Project_mod->insert_project(trim($old['title']),$old['category'],$old['author'],trim($old['description']),$gambar,trim($old['link']));
 
+	 	$this->session->set_flashdata('notice', 'Project "' . trim($old['title']) . '" added.');
 	 	redirect(base_url() . "AdminProject");
 	 }
-	 
+
 	 public function editProject() {
 	 	$chk = $this->input->post('chk');
 	 	if(empty($chk) || !is_array($chk)){
+	 		$this->session->set_flashdata('error', 'Select at least one project to edit.');
 	 		redirect(base_url() . "AdminProject");
 	 	}
 
@@ -50,7 +69,7 @@
 	 			$data["data_project"][]=$row;
 	 		}
 	 	}
-	 	$this->load->view("admin/page",$data); 
+	 	$this->render_admin("admin/page", $data, "projects");
 	 }
 
 	 public function editProjectSingle($id=0){
@@ -58,7 +77,7 @@
 	 	if($row){
 	 		$data["content_page"]="edit_form_single";
 	 		$data["data_project"]=$row;
-	 		$this->load->view("admin/page",$data);
+	 		$this->render_admin("admin/page", $data, "projects");
 	 	}else{
 	 		show_404();
 	 	}
@@ -72,13 +91,20 @@
 	 	}
 
 	 	$gambar = $row->image;
-	 	if(!empty($_FILES['gambar']['name']) && $this->upload->do_upload("gambar")){
-	 		$gambar=$this->upload->data('file_name');
-	 		$this->delete_project_image($row->image);
+	 	if(!empty($_FILES['gambar']['name'])){
+	 		if($this->upload->do_upload("gambar")){
+	 			$gambar=$this->upload->data('file_name');
+	 			$this->delete_project_image($row->image);
+	 		}else{
+	 			// Previously a rejected file was silently ignored; tell the editor instead.
+	 			$this->session->set_flashdata('upload_error', trim(strip_tags($this->upload->display_errors('', ' '))) . ' Nothing was saved.');
+	 			redirect(base_url() . "AdminProject/editProjectSingle/" . $id);
+	 		}
 	 	}
 
+	 	$title = trim((string) $this->input->post("title"));
 	 	$this->Project_mod->editProject(
-	 		(string) $this->input->post("title"),
+	 		$title !== '' ? $title : $row->title,
 	 		(string) $this->input->post("category"),
 	 		(string) $this->input->post("author"),
 	 		trim((string) $this->input->post("description")),
@@ -87,15 +113,15 @@
 	 		$id
 	 	);
 
+	 	$this->session->set_flashdata('notice', 'Project "' . ($title !== '' ? $title : $row->title) . '" saved.');
 	 	redirect(base_url() . "AdminProject");
 	 }
 
 	 public function delete_mul(){
 	 	$chk = $this->input->post('chk');
-	 	$back = base_url() . 'AdminProject';
 
 	 	if(empty($chk) || !is_array($chk)){
-	 		$msg = 'At least one checkbox Must be Selected !!!';
+	 		$this->session->set_flashdata('error', 'Select at least one project to delete.');
 	 	}else{
 	 		$count = 0;
 	 		foreach($chk as $id){
@@ -106,14 +132,9 @@
 	 				$count++;
 	 			}
 	 		}
-	 		$msg = $count . ' Records Was Deleted !!!';
+	 		$this->session->set_flashdata('notice', $count === 1 ? '1 project deleted.' : $count . ' projects deleted.');
 	 	}
-	 	?>
-	 	<script>
-	 		alert(<?php echo json_encode($msg); ?>);
-	 		window.location.href = <?php echo json_encode($back); ?>;
-	 	</script>
-	 	<?php
+	 	redirect(base_url() . 'AdminProject');
 	 }
 
 	 public function editProjectSubmit(){
@@ -124,6 +145,8 @@
 	 	$description = (array) $this->input->post("description");
 	 	$link = (array) $this->input->post("link");
 	 	$files = isset($_FILES['gambar']['name']) && is_array($_FILES['gambar']['name']) ? $_FILES['gambar'] : NULL;
+	 	$saved = 0;
+	 	$errors = array();
 
 	 	foreach(array_values($ids) as $i => $id){
 	 		$row = $this->Project_mod->getProjectDetail((int) $id);
@@ -133,7 +156,7 @@
 	 		$gambar = $row->image;
 
 	 		// CI's uploader handles one field at a time: expose file $i as its own field.
-	 		if($files && !empty($files['name'][$i]) && $files['error'][$i] === UPLOAD_ERR_OK){
+	 		if($files && !empty($files['name'][$i])){
 	 			$_FILES['gambar_' . $i] = array(
 	 				'name' => $files['name'][$i],
 	 				'type' => $files['type'][$i],
@@ -141,14 +164,18 @@
 	 				'error' => $files['error'][$i],
 	 				'size' => $files['size'][$i],
 	 			);
+	 			$this->upload->error_msg = array();
 	 			if($this->upload->do_upload('gambar_' . $i)){
 	 				$gambar = $this->upload->data('file_name');
 	 				$this->delete_project_image($row->image);
+	 			}else{
+	 				$errors[] = '"' . $row->title . '": ' . trim(strip_tags($this->upload->display_errors('', ' '))) . ' The old image was kept.';
 	 			}
 	 		}
 
+	 		$t = isset($title[$i]) ? trim($title[$i]) : '';
 	 		$this->Project_mod->editProject(
-	 			isset($title[$i]) ? $title[$i] : $row->title,
+	 			$t !== '' ? $t : $row->title,
 	 			isset($category[$i]) ? $category[$i] : $row->category,
 	 			isset($author[$i]) ? $author[$i] : $row->author,
 	 			isset($description[$i]) ? trim($description[$i]) : $row->description,
@@ -156,8 +183,13 @@
 	 			isset($link[$i]) ? trim($link[$i]) : $row->link,
 	 			$row->id
 	 		);
+	 		$saved++;
 	 	}
 
+	 	$this->session->set_flashdata('notice', $saved === 1 ? '1 project saved.' : $saved . ' projects saved.');
+	 	if($errors){
+	 		$this->session->set_flashdata('error', implode(' ', $errors));
+	 	}
 	 	redirect(base_url() . "AdminProject");
 	 }
 

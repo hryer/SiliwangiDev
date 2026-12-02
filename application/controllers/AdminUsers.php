@@ -9,6 +9,6 @@
 
 	 public function index() {
 		$data["admins_data"]=$this->Admin_mod->getAdmin(0);
-		$this->load->view("admin/users",$data); 
+		$this->render_admin("admin/users", $data, "users");
 	 }
  }

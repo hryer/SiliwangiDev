@@ -12,6 +12,19 @@ class MY_Controller extends CI_Controller {
 		}
 	}
 
+	/**
+	 * Render a CMS page inside the admin layout.
+	 * Adds the sidebar counts, the active nav item and the signed-in user.
+	 */
+	protected function render_admin($view, array $data, $active)
+	{
+		$this->load->model('Admin_mod');
+		$data['active'] = $active;
+		$data['nav_counts'] = $this->Admin_mod->navCounts();
+		$data['current_user'] = $this->Admin_mod->getAdminByUsername((string) $this->session->userdata('username'));
+		$this->load->view($view, $data);
+	}
+
 	/** Upload settings for project images: images only, random file names. */
 	protected function load_image_upload()
 	{
