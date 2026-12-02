@@ -633,3 +633,5 @@ fieldset.card { margin-inline: 0; padding: 0; min-width: 0; }
   /* keep the sidebar colour running the full height of long pages */
   .cms-shell { background: linear-gradient(to right, var(--ink-950) 260px, transparent 260px); }
 }
+.file-drop input[type="file"] { width: 100%; }
+@media (max-width: 480px) { .file-drop { align-items: flex-start; } .file-drop__preview { width: 72px; height: 54px; } }
