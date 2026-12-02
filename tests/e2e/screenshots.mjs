@@ -51,7 +51,7 @@ async function settle(page) {
 async function shot(page, dir, id) {
   await settle(page);
   const file = path.join(dir, `${id}.jpg`);
-  await page.screenshot({ path: file, fullPage: true, type: 'jpeg', quality: 90, animations: 'disabled' });
+  await page.screenshot({ path: file, fullPage: true, type: 'jpeg', quality: 90, animations: 'disabled', timeout: 120000 });
   console.log('saved', file);
 }
 
@@ -123,7 +123,13 @@ const PAGES = [
   ['admin-messages', async (p) => { await p.goto(BASE + 'AdminMain/message'); }, true],
   ['admin-messages-search', async (p) => {
     await p.goto(BASE + 'AdminMain/message');
-    await p.locator('input.search-form:visible, input[data-filter]:visible').first().pressSequentially('website');
+    // The old UI hides its search box in the collapsed mobile navbar: drive it through the DOM.
+    await p.evaluate(() => {
+      const el = document.querySelector('input[data-filter]') || document.querySelector('input.search-form');
+      el.value = 'website';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+    });
   }, true],
   ['admin-projects', async (p) => { await p.goto(BASE + 'AdminProject'); }, true],
   ['admin-projects-delete-confirm', async (p) => {
