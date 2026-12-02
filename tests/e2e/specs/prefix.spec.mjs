@@ -47,9 +47,9 @@ test('login, CMS navigation, upload preview and logout stay under the prefix', a
 test('contact form posts under the prefix', async ({ page }) => {
   await page.goto(url());
   await page.getByLabel('Full name').fill('Prefix Visitor');
-  await page.getByLabel('Email', { exact: true }).fill('prefix@example.com');
+  await page.locator('#femail').fill('prefix@example.com');
   await page.getByLabel('Phone').fill('0812');
-  await page.getByLabel('Message', { exact: true }).fill('Sent through the prefix proxy');
+  await page.locator('#fmessage').fill('Sent through the prefix proxy');
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page).toHaveURL(new RegExp(`${prefixPath}home/submitForm`));
   await expect(page.getByRole('heading', { name: /on its way/ })).toBeVisible();

@@ -11,9 +11,9 @@ const TITLE = `E2E Project ${stamp}`;
 async function sendContact(page, name) {
   await page.goto('');
   await page.getByLabel('Full name').fill(name);
-  await page.getByLabel('Email', { exact: true }).fill('bulk@example.com');
+  await page.locator('#femail').fill('bulk@example.com');
   await page.getByLabel('Phone').fill('0811111111');
-  await page.getByLabel('Message', { exact: true }).fill(`Pagination message from ${name}`);
+  await page.locator('#fmessage').fill(`Pagination message from ${name}`);
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByRole('heading', { name: /on its way/ })).toBeVisible();
 }

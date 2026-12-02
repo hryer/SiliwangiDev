@@ -46,14 +46,14 @@ test('journal: list to post and back', async ({ page }) => {
 test('contact form: server-side validation keeps input and marks fields', async ({ page }) => {
   await page.goto('');
   await page.getByLabel('Full name').fill('Visitor Test');
-  await page.getByLabel('Email', { exact: true }).fill('not-an-email');
+  await page.locator('#femail').fill('not-an-email');
   await page.evaluate(() => { document.getElementById('ContactForm').noValidate = true; });
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page).toHaveURL(/home\/submitForm/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('check your message');
   await expect(page.locator('#contact-errors')).toBeVisible();
   await expect(page.getByLabel('Full name')).toHaveValue('Visitor Test');
-  await expect(page.getByLabel('Email', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#femail')).toHaveAttribute('aria-invalid', 'true');
   await expect(page.locator('#femail-error')).toContainText('valid email');
   await expect(page.locator('#fphone-error')).toContainText('Please Fill Phone');
   await expect(page.locator('#fmessage-error')).toContainText('Please Fill Message');
@@ -64,9 +64,9 @@ test('contact form: a sent message reaches the CMS inbox', async ({ page }) => {
   const stamp = `E2E ${Date.now()}`;
   await page.goto('');
   await page.getByLabel('Full name').fill(stamp);
-  await page.getByLabel('Email', { exact: true }).fill('e2e@example.com');
+  await page.locator('#femail').fill('e2e@example.com');
   await page.getByLabel('Phone').fill('0812 3456 7890');
-  await page.getByLabel('Message', { exact: true }).fill('Please send me a quote for a <b>company profile</b>.');
+  await page.locator('#fmessage').fill('Please send me a quote for a <b>company profile</b>.');
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByRole('heading', { name: /your message is on its way/ })).toBeVisible();
   expect(problems).toEqual([]);

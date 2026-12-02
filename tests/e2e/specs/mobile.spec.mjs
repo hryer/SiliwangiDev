@@ -21,9 +21,9 @@ test('no horizontal overflow: contact error and thanks pages', async ({ page }) 
   await expect(page.locator('#contact-errors')).toBeVisible();
   await expectNoOverflow(page);
   await page.getByLabel('Full name').fill('Mobile Visitor');
-  await page.getByLabel('Email', { exact: true }).fill('m@example.com');
+  await page.locator('#femail').fill('m@example.com');
   await page.getByLabel('Phone').fill('0812');
-  await page.getByLabel('Message', { exact: true }).fill('Hello from a phone');
+  await page.locator('#fmessage').fill('Hello from a phone');
   await page.locator('#ContactForm button[type=submit]').click();
   await expect(page.getByRole('heading', { name: /on its way/ })).toBeVisible();
   await expectNoOverflow(page);
