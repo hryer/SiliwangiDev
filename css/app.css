@@ -1,13 +1,13 @@
 /* SiliwangiDev — one stylesheet for the public site and the CMS.
    1. Fonts  2. Tokens  3. Base  4. Components  5. Site  6. CMS  7. Utilities */
 
-/* 1. Fonts (self-hosted, SIL OFL — see fonts/new/OFL-*.txt) ----------------- */
+/* 1. Fonts (self-hosted, SIL OFL — see fonts/OFL-*.txt) ----------------- */
 @font-face {
   font-family: "Plus Jakarta Sans";
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
-  src: url("../fonts/new/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+  src: url("../fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -15,7 +15,7 @@
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
-  src: url("../fonts/new/plus-jakarta-sans-latin-ext-wght-normal.woff2") format("woff2");
+  src: url("../fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
@@ -23,7 +23,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("../fonts/new/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+  src: url("../fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
 }
 
 /* 2. Tokens -------------------------------------------------------------- */
@@ -614,3 +614,15 @@ th[aria-sort] .sort-btn .icon { opacity: 1; }
 .muted { color: var(--text-muted); }
 .nowrap { white-space: nowrap; }
 .hidden, [hidden] { display: none !important; }
+.h-display { font-size: var(--fs-3xl); line-height: var(--lh-tight); letter-spacing: -.03em; }
+.about__copy .h-display { margin-bottom: var(--sp-6); }
+.stat dd, .quote blockquote { margin: 0; }
+.section--tight { padding-block: var(--sp-12); }
+.cta-band--spaced { margin-bottom: var(--section-y); }
+.section--ink .empty h3 { color: #fff; }
+.section--ink .empty { color: var(--text-inverse-muted); }
+.table__media { display: flex; gap: var(--sp-3); align-items: center; }
+.edit-intro { margin-bottom: var(--sp-5); }
+fieldset.card { margin-inline: 0; padding: 0; min-width: 0; }
+.card.form-actions { border-radius: var(--r-lg); border-top: 1px solid var(--line); }
+.alert strong + * { margin-top: 0; }

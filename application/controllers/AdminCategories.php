@@ -9,6 +9,6 @@
 
 	 public function index() {
 		$data["categories_data"]=$this->Admin_mod->getCategories();
-		$this->load->view("admin/catagories",$data); 
+		$this->render_admin("admin/catagories", $data, "categories");
 	 }
  }

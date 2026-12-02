@@ -18,11 +18,12 @@
 			));
 		}
 
-		public function getProjects($limit=0){
+		public function getProjects($limit=0, $offset=0){
 			$limit = (int) $limit;
+			$offset = max(0, (int) $offset);
 			$sql = "SELECT * FROM projects_tbl ORDER BY id DESC";
 			if($limit>0){
-				$sql .= " LIMIT " . $limit;
+				$sql .= " LIMIT " . $offset . ", " . $limit;
 			}
 			return $this->db->query($sql)->result_array();
 		}
@@ -35,10 +36,6 @@
 			return (int) $this->db->count_all('projects_tbl');
 		}
 
-		public function getGambarProject($id=0){
-			$row = $this->getProjectDetail($id);
-			return $row ? $row->image : "";
-		}
 
 		public function deleteProject($id){
 			$this->db->where('id', (int) $id)->delete('projects_tbl');

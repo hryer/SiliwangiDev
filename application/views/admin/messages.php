@@ -1,210 +1,62 @@
-<?php 
-  if(!$this->session->has_userdata('username')){
-    redirect(base_url() . "AdminLogin");
-  }
- ?>
-
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>MESSAGES</title>
-    <!-- Bootstrap core CSS -->
-    <link href="<?php echo base_url(); ?>css/bootstrap.css" rel="stylesheet">
-    <!-- Custom styles for this template -->
-    <link href="<?php echo base_url(); ?>css/admin-style.css" rel="stylesheet">
-  </head>
-
-  <body>
-    <nav class="navbar navbar-default">
-  <div class="container-fluid">
-    <div class="navbar-header">
-      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-2">
-        <span class="sr-only">Toggle navigation</span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-      </button>
-      <a class="navbar-brand" href="#">SiliwangiDev CMS</a>
-    </div>
-
-    <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-2">
-      <ul class="nav navbar-nav">
-        <li><a href="<?php echo base_url(); ?>adminMain">Dashboard <span class="sr-only">(current)</span></a></li>
-        <li class="active"><a href="<?php echo base_url(); ?>adminMain/message">Messages</a></li>
-        <li><a href="<?php echo base_url(); ?>adminProject">Projects</a></li>
-        <li><a href="<?php echo base_url(); ?>adminCategories">Categories</a></li>
-        <li><a href="<?php echo base_url(); ?>adminUsers">Users</a></li>
-       
-      </ul>
-      <form class="navbar-form navbar-left" role="search">
-          <input type="text" class="form-control col-lg-8 search-form" placeholder="Search">
-      </form>
-      <ul class="nav navbar-nav navbar-right">
-         <li class="dropdown">
-          <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false">My Account <span class="caret"></span></a>
-          <ul class="dropdown-menu" role="menu">
-            <li><a href="#">Profile</a></li>
-            
-          </ul>
-        </li>
-
-        <li><a href="<?php echo base_url(); ?>AdminLogin/logOut">Logout</a></li>
-      </ul>
-
-    </div>
-  </div>
-</nav>
-
-    <section>
-       
-      <div class="container">
-        <div class="row" >
-          <div class="col-md-4">
-            <ul class="list-group">
-              <li class="list-group-item"><i class="glyphicon glyphicon-dashboard"> </i>   Dashboard</li>
-
-              <li class="list-group-item active"><i class="glyphicon glyphicon-envelope"> </i><span class="badge">14</span> Message</li>
-              <li class="list-group-item"><i class="glyphicon glyphicon-file"> </i> Projects</li>
-              <li class="list-group-item"><i class="glyphicon glyphicon-folder-open"> </i> Categories</li>
-              <li class="list-group-item"><i class="glyphicon glyphicon-user"> </i> user Accounts</li>
-            </ul>
-          </div>
-
-          <form method="post" name="frm">
-          <input type="hidden" name="<?php echo $this->security->get_csrf_token_name(); ?>" value="<?php echo $this->security->get_csrf_hash(); ?>">
-          <div class="col-md-8">
-          
-            <div class="row">
-              <div class="col-md-6">
-                 <h1 class="page-header text-primary"><i class="glyphicon glyphicon-envelope"></i> Messages</h1>  
-                </div>
-              <div class="col-md-6">
-                <div class="btn-group actions" role="group" aria-label="...">
-                  
-                 <a class="btn btn-default" onClick="delete_records();"><i class="glyphicon    glyphicon-remove"></i> Delete</a>
-                </div>
-              </div>
-            </div>
-            <hr>
-            <ol class="breadcrumb">
-              <li><a href="<?php echo base_url(); ?>adminMain">Dashboard</a></li>
-              <li class="active">Messages</li>
-            </ol>
-
-
-          
-            <table id="sort-table" class="table table-striped table-sorter">
-              <thead>              
-              <tr class="text-info">
-                <th><input type="checkbox" class="select-all"></th>
-                <th>Name   <i class="glyphicon    glyphicon-chevron-down"></i></th>
-                <th>Email   <i class="glyphicon    glyphicon-chevron-down"></i></th>
-                <th>Phone   <i class="glyphicon    glyphicon-chevron-down"></i></th>
-                <th>Description   <i class="glyphicon    glyphicon-chevron-down"></i></th>
-              </tr>
-              </thead>
-              <tbody>
-              <?php foreach ( $messages_data as $rows) {
-               ?>
-
-              <tr>
-               <td><input type="checkbox" name="chk[]" class="chk-box" value="<?php echo (int) $rows['id']; ?>"  ></td>
-                <td><a href="#"><?php echo html_escape($rows['name']); ?></a></td>
-                <td><?php echo html_escape($rows['email']); ?></td>
-                <td><?php echo html_escape($rows['phone']); ?></td>
-                <td><?php echo nl2br(html_escape(trim((string) $rows['description']))); ?></td>
-              </tr>
-              
-              <?php  
-              } ?>
-               
-            </tbody>
-            </table>
-             </form>
-
-            <nav aria-label="Page navigation">
-              <ul class="pagination">
-                <li>
-                  <a href="#" aria-label="Previous">
-                    <span aria-hidden="true">&laquo;</span>
-                  </a>
-                </li>
-                <li><a href="#">1</a></li>
-                <li><a href="#">2</a></li>
-                <li><a href="#">3</a></li>
-                <li><a href="#">4</a></li>
-                <li><a href="#">5</a></li>
-                <li>
-                  <a href="#" aria-label="Next">
-                    <span aria-hidden="true">&raquo;</span>
-                  </a>
-                </li>
-              </ul>
-            </nav>
-        
-
-          </div>
-        </div>
-      </div>
-
-    </section>
-
-    <footer>
-      <p>Copyright 2017, All Right Reserved.</p>
-    </footer>
-
-    <!-- Bootstrap core JavaScript
-    ================================================== -->
-    <!-- Placed at the end of the document so the pages load faster -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
-    <script src="<?php echo base_url(); ?>js/bootstrap.js"></script>
-   
-     <script src="<?php echo base_url(); ?>js/jquery.tablesorter.min.js"></script>
-
-    <script>
-      $(function(){
-        $('#sort-table').tablesorter({
-          sortList:[[0,0],[1,0]]
-        });
-      });
-    </script>
-
-    <script>
-      var $rows = $('table tr');
-      $('.search-form').keyup(function(){
-        var val = $.trim($(this).val()).replace(/ +/g,' ').toLowerCase();
-        $rows.show().filter(function(){
-          var text = $(this).text().replace(/\s+/g, ' ').toLowerCase();
-          return !~text.indexOf(val);
-        }).hide();
-      });
-    </script>
-
-    <script>
-      $('document').ready(function(){
-        $(".select-all").click(function(){
-          $('.chk-box').prop('checked',this.checked)
-        });
-
-        $(".chk-box").click(function(){
-          if($(".chk-box").length == $(".chk-box:checked").length){
-            $(".select-all").prop("checked",true);
-          }else{
-            $(".select-all").prop("checked",false);
-          }
-        });
-      });
-    </script>
-
-
-    <script>
-       function delete_records(){
-        document.frm.action = "<?php echo base_url(); ?>adminMain/delete_mul";
-        document.frm.submit();
-      }
-    </script>
-  </body>
-</html>
+<?php
+$title = 'Messages';
+$this->load->view('admin/_top', compact('title'));
+$this->load->view('admin/_page_head', array(
+	'title' => 'Messages',
+	'subtitle' => 'Enquiries sent through the contact form on the website.',
+	'crumbs' => array('Dashboard' => base_url('AdminMain'), 'Messages' => NULL),
+));
+$from = $total ? ($page - 1) * $per_page + 1 : 0;
+$to = min($total, $page * $per_page);
+?>
+<section class="card" aria-label="Messages">
+	<?php if (empty($messages_data)): ?>
+	<div class="empty">
+		<span class="empty__icon"><?php echo icon('inbox'); ?></span>
+		<h2>No messages</h2>
+		<p>When someone uses the contact form on the website, their message lands here.</p>
+		<a class="btn" href="<?php echo base_url(); ?>#contact" target="_blank" rel="noopener">Open the contact form<span class="sr-only"> (opens in a new tab)</span></a>
+	</div>
+	<?php else: ?>
+	<form method="post" name="frm" action="<?php echo base_url('AdminMain/delete_mul'); ?>" data-select-table>
+		<?php echo csrf_field(); ?>
+		<div class="toolbar">
+			<div class="toolbar__search">
+				<?php echo icon('search'); ?>
+				<label class="sr-only" for="filter-messages">Filter messages on this page</label>
+				<input class="input" type="search" id="filter-messages" data-filter="messages-table" placeholder="Filter by name, email or text">
+			</div>
+			<div class="toolbar__actions">
+				<span class="toolbar__selected" data-selected-count aria-live="polite"></span>
+				<button class="btn btn--danger" type="submit" formaction="<?php echo base_url('AdminMain/delete_mul'); ?>" data-confirm-delete data-noun="message" data-needs-selection><?php echo icon('trash'); ?> Delete</button>
+			</div>
+		</div>
+		<div class="table-wrap">
+			<table class="table table--stack" id="messages-table">
+				<thead><tr>
+					<th scope="col" class="col-check"><input class="checkbox" type="checkbox" data-select-all aria-label="Select all messages on this page"></th>
+					<th scope="col"><button type="button" class="sort-btn" data-sort>Name <?php echo icon('sort'); ?></button></th>
+					<th scope="col"><button type="button" class="sort-btn" data-sort>Contact <?php echo icon('sort'); ?></button></th>
+					<th scope="col">Message</th>
+				</tr></thead>
+				<tbody>
+				<?php foreach ($messages_data as $rows): $id = (int) $rows['id']; ?>
+				<tr class="has-check">
+					<td class="col-check"><input class="checkbox" type="checkbox" name="chk[]" value="<?php echo $id; ?>" aria-label="Select message from <?php echo html_escape($rows['name']); ?>"></td>
+					<td data-label="Name" class="no-label"><span class="table__primary"><?php echo html_escape($rows['name']); ?></span></td>
+					<td data-label="Contact"><a href="mailto:<?php echo html_escape($rows['email']); ?>"><?php echo html_escape($rows['email']); ?></a><span class="table__sub"><a href="tel:<?php echo html_escape(preg_replace('/[^0-9+]/', '', $rows['phone'])); ?>"><?php echo html_escape($rows['phone']); ?></a></span></td>
+					<td data-label="Message"><?php echo nl2br(html_escape(trim((string) $rows['description']))); ?></td>
+				</tr>
+				<?php endforeach; ?>
+				<tr class="table__nomatch" hidden><td colspan="4">No messages on this page match your filter.</td></tr>
+				</tbody>
+			</table>
+		</div>
+		<div class="list-meta">
+			<span>Showing <?php echo $from; ?>–<?php echo $to; ?> of <?php echo (int) $total; ?></span>
+			<?php echo pagination($page, $pages, base_url('AdminMain/message')); ?>
+		</div>
+	</form>
+	<?php endif; ?>
+</section>
+<?php $this->load->view('admin/_bottom'); ?>

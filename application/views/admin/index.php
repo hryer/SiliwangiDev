@@ -1,137 +1,87 @@
-<?php 
-  if(!$this->session->has_userdata('username')){
-    redirect(base_url() . "AdminLogin");
-  }
- ?>
+<?php
+$title = 'Dashboard';
+$first = $current_user ? strtok($current_user->name, ' ') : '';
+$this->load->view('admin/_top', compact('title'));
+$this->load->view('admin/_page_head', array(
+	'title' => 'Dashboard',
+	'subtitle' => 'Welcome back'.($first !== '' ? ', '.$first : '').'. Here is what is happening on the site.',
+	'actions' => '<a class="btn btn--primary" href="'.base_url('AdminProject/addProject').'">'.icon('plus').' New project</a>',
+));
+$kpis = array(
+	array('AdminMain/message', 'Messages', 'inbox', $nav_counts['messages'], 'From the contact form', ' kpi--brand'),
+	array('AdminProject', 'Projects', 'layers', $nav_counts['projects'], 'Shown in the portfolio', ''),
+	array('AdminCategories', 'Categories', 'folder', $nav_counts['categories'], 'In use by projects', ''),
+	array('AdminUsers', 'Users', 'users', $nav_counts['users'], 'CMS accounts', ''),
+);
+?>
+<div class="cms-stack">
+	<section class="kpis" aria-label="Summary">
+		<?php foreach ($kpis as $k): ?>
+		<a class="kpi<?php echo $k[5]; ?>" href="<?php echo base_url($k[0]); ?>">
+			<span class="kpi__label"><?php echo icon($k[2]), $k[1]; ?></span>
+			<span class="kpi__value"><?php echo (int) $k[3]; ?></span>
+			<span class="kpi__hint"><?php echo $k[4]; ?></span>
+		</a>
+		<?php endforeach; ?>
+	</section>
 
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CMS SiliwangiDev</title>
-    <!-- Bootstrap core CSS -->
-    <link href="<?php echo base_url(); ?>css/bootstrap.css" rel="stylesheet">
-    <!-- Custom styles for this template -->
-    <link href="<?php echo base_url(); ?>css/admin-style.css" rel="stylesheet">
-  </head>
+	<div class="dash-grid">
+		<section class="card" aria-labelledby="latest-projects">
+			<div class="card__header">
+				<h2 class="card__title" id="latest-projects">Latest projects</h2>
+				<a class="btn btn--sm" href="<?php echo base_url('AdminProject'); ?>">View all</a>
+			</div>
+			<?php if (empty($projects_data)): ?>
+			<div class="empty"><span class="empty__icon"><?php echo icon('layers'); ?></span><h3>No projects yet</h3><p>Add your first project to fill the portfolio.</p></div>
+			<?php else: ?>
+			<div class="table-wrap">
+				<table class="table table--stack">
+					<thead><tr><th scope="col">Project</th><th scope="col">Category</th><th scope="col">Author</th></tr></thead>
+					<tbody>
+					<?php foreach ($projects_data as $rows): ?>
+					<tr>
+						<td data-label="Project"><a class="table__primary" href="<?php echo base_url('AdminProject/editProjectSingle/'.(int) $rows['id']); ?>"><?php echo html_escape($rows['title']); ?></a><span class="table__sub table__clamp"><?php echo html_escape($rows['description']); ?></span></td>
+						<td data-label="Category"><span class="chip"><?php echo html_escape($rows['category']); ?></span></td>
+						<td data-label="Author" class="nowrap"><?php echo html_escape($rows['author']); ?></td>
+					</tr>
+					<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+			<?php endif; ?>
+		</section>
 
-  <body>
-    <nav class="navbar navbar-default">
-  <div class="container-fluid">
-    <div class="navbar-header">
-      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-2">
-        <span class="sr-only">Toggle navigation</span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-      </button>
-      <a class="navbar-brand" href="#">SiliwangiDev CMS</a>
-    </div>
+		<div class="cms-stack">
+			<section class="card" aria-labelledby="latest-messages">
+				<div class="card__header">
+					<h2 class="card__title" id="latest-messages">Recent messages</h2>
+					<a class="btn btn--sm" href="<?php echo base_url('AdminMain/message'); ?>">Inbox</a>
+				</div>
+				<?php if (empty($messages_data)): ?>
+				<div class="empty"><span class="empty__icon"><?php echo icon('inbox'); ?></span><h3>Inbox zero</h3><p>New contact-form messages will show up here.</p></div>
+				<?php else: ?>
+				<ul class="mini-list">
+					<?php foreach ($messages_data as $m): ?>
+					<li><span class="mini-list__avatar" aria-hidden="true"><?php echo html_escape(mb_substr($m['name'], 0, 1)); ?></span>
+						<div class="mini-list__body"><strong><?php echo html_escape($m['name']); ?></strong><span><?php echo html_escape(trim((string) $m['description'])); ?></span></div></li>
+					<?php endforeach; ?>
+				</ul>
+				<?php endif; ?>
+			</section>
 
-    <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-2">
-      <ul class="nav navbar-nav">
-        <li class="active"><a href="<?php echo base_url(); ?>adminMain">Dashboard <span class="sr-only">(current)</span></a></li>
-        <li><a href="<?php echo base_url(); ?>adminMain/message">Messages</a></li>
-        <li><a href="<?php echo base_url(); ?>adminProject">Projects</a></li>
-        <li><a href="<?php echo base_url(); ?>adminCategories">Categories</a></li>
-        <li><a href="<?php echo base_url(); ?>adminUsers">Users</a></li>
-       
-      </ul>
-     
-      <ul class="nav navbar-nav navbar-right">
-         <li class="dropdown">
-          <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false">My Account <span class="caret"></span></a>
-          <ul class="dropdown-menu" role="menu">
-            <li><a href="#">Profile</a></li>
-            
-          </ul>
-        </li>
-
-        <li><a href="<?php echo base_url(); ?>AdminLogin/logOut">Logout</a></li>
-      </ul>
-
-    </div>
-  </div>
-</nav>
-
-    <section>
-      <div class="container">
-        <div class="row" >
-          <div class="col-md-4">
-            <ul class="list-group">
-              <li class="list-group-item active"><i class="glyphicon glyphicon-dashboard"> </i>   Dashboard</li>
-              <li class="list-group-item"><i class="glyphicon glyphicon-envelope"> </i><span class="badge">14</span> Message</li>
-              <li class="list-group-item"><i class="glyphicon glyphicon-file"> </i> Projects</li>
-              <li class="list-group-item"><i class="glyphicon glyphicon-folder-open"> </i> Categories</li>
-              <li class="list-group-item"><i class="glyphicon glyphicon-user"> </i> User Accounts</li>
-            </ul>
-          </div>
-          <div class="col-md-8">
-            <h1 class="page-header text-primary"><i class="glyphicon glyphicon-dashboard"></i> Dashboard</h1> 
-            <hr>
-            <h3 class="text-primary">Lastest Project</h3> 
-            <table class="table table-striped">
-            <thead>
-              <tr class="text-info">
-                <th>Project Title</th>
-                <th>Category</th>
-                <th>Author</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <?php foreach($projects_data as $rows){ ?>
-                <tr>
-                  <td><a href="<?php echo base_url(); ?>AdminProject/editProjectSingle/<?php echo (int) $rows['id']; ?>"><?php echo html_escape($rows['title']); ?></a></td>
-                  <td><?php echo html_escape($rows['category']); ?></td>
-                  <td><?php echo html_escape($rows['author']); ?></td>
-                  <td><?php echo html_escape($rows['description']); ?></td>
-                </tr>
-              <?php } ?>
-            </tbody>
-
-            </table>
-            <a href="<?php echo base_url(); ?>adminProject" class="btn btn-default">View All Projects</a>
-            <hr>
-            
-            <h3 class="text-primary">Lastest Users</h3>
-
-            <table class="table table-striped">
-            <thead>
-              <tr class="text-info">
-                <th>Name</th>
-                <th>Username </th>
-                <th>Group</th>
-              </tr>
-            </thead>
-            <tbody>
-            <?php foreach($admins_data as $rows){ ?>
-               <tr>
-                <td><?php echo html_escape($rows['name']); ?></td>
-                <td><?php echo html_escape($rows['username']); ?></td>
-                <td><?php echo html_escape($rows['role']); ?></td>
-              </tr>
-            <?php } ?>
-            </tbody>
-            </table>
-
-            <a href="<?php echo base_url(); ?>adminUsers" class="btn btn-default">View All Users</a>
-          </div>
-        </div>
-      </div>
-
-    </section>
-
-    <footer>
-      <p>Copyright 2017, All Right Reserved.</p>
-    </footer>
-
-    <!-- Bootstrap core JavaScript
-    ================================================== -->
-    <!-- Placed at the end of the document so the pages load faster -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
-    <script src="<?php echo base_url(); ?>js/bootstrap.js"></script>
-  </body>
-</html>
+			<section class="card" aria-labelledby="latest-users">
+				<div class="card__header">
+					<h2 class="card__title" id="latest-users">Latest users</h2>
+					<a class="btn btn--sm" href="<?php echo base_url('AdminUsers'); ?>">View all</a>
+				</div>
+				<ul class="mini-list">
+					<?php foreach ($admins_data as $u): ?>
+					<li><span class="mini-list__avatar" aria-hidden="true"><?php echo html_escape(mb_substr($u['name'], 0, 1)); ?></span>
+						<div class="mini-list__body"><strong><?php echo html_escape($u['name']); ?></strong><span>@<?php echo html_escape($u['username']); ?> · <?php echo html_escape($u['role']); ?></span></div></li>
+					<?php endforeach; ?>
+				</ul>
+			</section>
+		</div>
+	</div>
+</div>
+<?php $this->load->view('admin/_bottom'); ?>

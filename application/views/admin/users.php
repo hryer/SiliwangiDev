@@ -1,141 +1,38 @@
-<?php 
-  if(!$this->session->has_userdata('username')){
-    redirect(base_url() . "AdminLogin");
-  }
- ?>
-
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CMS SiliwangiDev</title>
-    <!-- Bootstrap core CSS -->
-    <link href="<?php echo base_url(); ?>css/bootstrap.css" rel="stylesheet">
-    <!-- Custom styles for this template -->
-    <link href="<?php echo base_url(); ?>css/admin-style.css" rel="stylesheet">
-  </head>
-
-  <body>
-    <nav class="navbar navbar-default">
-  <div class="container-fluid">
-    <div class="navbar-header">
-      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-2">
-        <span class="sr-only">Toggle navigation</span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-      </button>
-      <a class="navbar-brand" href="#">SiliwangiDev CMS</a>
-    </div>
-
-    <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-2">
-      <ul class="nav navbar-nav">
-        <li><a href="<?php echo base_url(); ?>adminMain">Dashboard <span class="sr-only">(current)</span></a></li>
-        <li><a href="<?php echo base_url(); ?>adminMain/message">Messages</a></li>
-        <li><a href="<?php echo base_url(); ?>adminProject">Projects</a></li>
-        <li><a href="<?php echo base_url(); ?>adminCategories">Categories</a></li>
-        <li class="active"><a href="<?php echo base_url(); ?>adminUsers">Users</a></li>
-      </ul>
-      <form class="navbar-form navbar-left" role="search">
-          <input type="text" class="form-control col-lg-8 search-form" placeholder="Search">
-      </form>
-      <ul class="nav navbar-nav navbar-right">
-         <li class="dropdown">
-          <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false">My Account <span class="caret"></span></a>
-          <ul class="dropdown-menu" role="menu">
-            <li><a href="#">Profile</a></li>
-            
-          </ul>
-        </li>
-
-        <li><a href="<?php echo base_url(); ?>AdminLogin/logOut">Logout</a></li>
-      </ul>
-
-    </div>
-  </div>
-</nav>
-
-    <section>
-      <div class="container">
-        <div class="row" >
-          <div class="col-md-4">
-            <ul class="list-group">
-              <li class="list-group-item"><i class="glyphicon glyphicon-dashboard"> </i>   Dashboard</li>
-              <li class="list-group-item"><i class="glyphicon glyphicon-envelope"> </i><span class="badge">14</span> Message</li>
-              <li class="list-group-item"><i class="glyphicon glyphicon-file"> </i> Projects</li>
-              <li class="list-group-item"><i class="glyphicon glyphicon-folder-open"> </i> Categories</li>
-              <li class="list-group-item active"><i class="glyphicon glyphicon-user"> </i> User Accounts</li>
-            </ul>
-          </div>
-
-          <div class="col-md-8">
-            <div class="row">
-              <div class="col-md-12">
-                 <h1 class="page-header text-primary"><i class="glyphicon glyphicon-user"></i> Users</h1> 
-                </div>
-            </div>
-              
-            <hr>
-            <ol class="breadcrumb">
-              <li><a href="<?php echo base_url(); ?>adminMain">Dashboard</a></li>
-              <li class="active">Users</li>
-            </ol>
-
-            <table id="sort-table" class="table table-striped table-sorter">
-              <thead>
-              <tr class="text-info">
-                <th>Fullname   <i class="glyphicon    glyphicon-chevron-down"></i>  </th>
-                <th>Username   <i class="glyphicon    glyphicon-chevron-down"></i>  </th>
-                <th>Group   <i class="glyphicon    glyphicon-chevron-down"></i>  </th>
-              </tr>
-              </thead>
-              <tbody>
-              <?php foreach($admins_data as $rows){ ?>
-              <tr>
-                <td><?php echo html_escape($rows['name']); ?></td>
-                <td><?php echo html_escape($rows['username']); ?></td>
-                <td><?php echo html_escape($rows['role']); ?></td>
-              </tr>
-              <?php } ?>
-            </tbody>
-            </table>
-
-          </div>
-        </div>
-      </div>
-
-    </section>
-
-    <footer>
-      <p>Copyright 2017, All Right Reserved.</p>
-    </footer>
-
-    <!-- Bootstrap core JavaScript
-    ================================================== -->
-    <!-- Placed at the end of the document so the pages load faster -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
-    <script src="<?php echo base_url(); ?>js/bootstrap.js"></script>
-    <script src="<?php echo base_url(); ?>js/jquery.tablesorter.min.js"></script>
-
-    <script>
-      $(function(){
-        $('#sort-table').tablesorter({
-          sortList:[[0,0]]
-        });
-      });
-    </script>
-
-    <script>
-      var $rows = $('table tbody tr');
-      $('.search-form').keyup(function(){
-        var val = $.trim($(this).val()).replace(/ +/g,' ').toLowerCase();
-        $rows.show().filter(function(){
-          var text = $(this).text().replace(/\s+/g, ' ').toLowerCase();
-          return !~text.indexOf(val);
-        }).hide();
-      });
-    </script>
-  </body>
-</html>
+<?php
+$title = 'Users';
+$this->load->view('admin/_top', compact('title'));
+$this->load->view('admin/_page_head', array(
+	'title' => 'Users',
+	'subtitle' => 'People who can sign in to this CMS.',
+	'crumbs' => array('Dashboard' => base_url('AdminMain'), 'Users' => NULL),
+));
+?>
+<section class="card" aria-label="Users">
+	<div class="toolbar">
+		<div class="toolbar__search">
+			<?php echo icon('search'); ?>
+			<label class="sr-only" for="filter-users">Filter users</label>
+			<input class="input" type="search" id="filter-users" data-filter="users-table" placeholder="Filter by name or username">
+		</div>
+	</div>
+	<div class="table-wrap">
+		<table class="table table--stack" id="users-table">
+			<thead><tr>
+				<th scope="col"><button type="button" class="sort-btn" data-sort>Full name <?php echo icon('sort'); ?></button></th>
+				<th scope="col"><button type="button" class="sort-btn" data-sort>Username <?php echo icon('sort'); ?></button></th>
+				<th scope="col"><button type="button" class="sort-btn" data-sort>Role <?php echo icon('sort'); ?></button></th>
+			</tr></thead>
+			<tbody>
+			<?php foreach ($admins_data as $rows): ?>
+			<tr>
+				<td data-label="Full name" class="no-label"><div class="table__media"><span class="mini-list__avatar" aria-hidden="true"><?php echo html_escape(mb_substr($rows['name'], 0, 1)); ?></span><span class="table__primary"><?php echo html_escape($rows['name']); ?></span></div></td>
+				<td data-label="Username"><code><?php echo html_escape($rows['username']); ?></code></td>
+				<td data-label="Role"><span class="chip<?php echo $rows['role'] === 'admin' ? ' chip--dark' : ''; ?>"><?php echo html_escape(ucfirst($rows['role'])); ?></span></td>
+			</tr>
+			<?php endforeach; ?>
+			<tr class="table__nomatch" hidden><td colspan="3">No users match your filter.</td></tr>
+			</tbody>
+		</table>
+	</div>
+</section>
+<?php $this->load->view('admin/_bottom'); ?>
