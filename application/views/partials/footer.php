@@ -30,7 +30,7 @@
 				</div>
 			</div>
 			<div class="footer-bottom">
-				<span>&copy; 2017&ndash;<?php echo date('Y'); ?> SiliwangiDev. All rights reserved.</span>
+				<span>&copy; 2017 SiliwangiDev. All rights reserved.</span>
 				<a href="#main">Back to top</a>
 			</div>
 		</div>
